@@ -1,0 +1,17 @@
+<!doctype html><html lang="bn"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;800&display=swap" rel="stylesheet"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.1/dist/umd/supabase.js"></script><title>Question Paper</title><body><main><a id="bk" href="index.html">← Back</a><h1 id="h"></h1><p id="score" class="mute"></p><div id="list">Loading…</div></main><script src="qa.js"></script>
+<script>
+const P=new URLSearchParams(location.search),k=SUB[P.get('sub')]?P.get('sub'):'sec',y=+P.get('year')||2025;
+const HOME={mdc:'politicaleconomy.html',vac:'understandingindia.html'};
+$('bk').href=HOME[k]||'practice.html?sub='+k;$('h').textContent=y+' Question paper';
+document.title=SUB[k]+' '+y+' Question Paper';
+$('score').textContent=SUB[k];
+sb.from('custom_questions').select('*').eq('subject',k).eq('status','approved').eq('year',y).order('unit').order('id').then(r=>{
+ if(r.error)return $('list').textContent=/year/i.test(r.error.message)?'Database setup baki: Supabase-e supabase-question-year.sql ekbar Run korun.':r.error.message;
+ if(!r.data.length)return $('list').textContent='Ei saler question ekhono add hoyni. Dashboard-er "Add Question" theke year select kore add korun.';
+ let done=0,right=0;const total=r.data.length;
+ $('score').textContent=SUB[k]+' · '+total+' questions';
+ $('list').replaceChildren(...r.data.map((x,n)=>{const c=el('div','card');c.append(el('h3',0,(n+1)+'. '+x.question));
+  const bs=x.options.map((o,i)=>{const b=el('button',0,o);b.style.cssText='display:block;width:100%;margin:6px 0;background:#232a55;text-align:left';b.onclick=()=>{bs.forEach(z=>z.disabled=true);b.style.background='#c7364f';bs[x.answer].style.cssText+=';background:#0b9f65;opacity:1';done++;right+=i===x.answer;$('score').textContent=SUB[k]+' · Score: '+right+' / '+done+' (total '+total+')'};return b});
+  c.append(...bs);return c}));
+});
+</script></body></html>

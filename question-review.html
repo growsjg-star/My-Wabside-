@@ -1,0 +1,18 @@
+<!doctype html><html lang="bn"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;800&display=swap" rel="stylesheet"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.1/dist/umd/supabase.js"></script><title>Question Requests</title><body><main><a href="admin.html">← Admin</a><h1>🔔 Requests <span id="n"></span></h1>
+<label class="card row"><input type="checkbox" id="auto" disabled><span><b>Instant add</b><br><span class="mute">On thakle user-der question approval chhara-i add hobe</span></span></label><div id="list"></div></main><script src="qa.js"></script>
+<script>
+async function load(){
+ const r=await sb.from('custom_questions').select('*').eq('status','pending').order('id');
+ if(r.error)return $('list').textContent=r.error.message;
+ $('n').textContent='('+r.data.length+')';
+ $('list').replaceChildren(...r.data.map(x=>{const c=el('div','card');
+  c.append(el('div','mute',SUB[x.subject]+(x.year?' | '+x.year+' paper':'')+' | Unit '+x.unit+', Topic '+x.topic+' | '+x.author),el('h3',0,x.question),...x.options.map((o,i)=>el('p',i===x.answer?'good':'',(i===x.answer?'✓ ':'')+o)));
+  const row=el('div','row');[['Approve','approved','ok'],['Reject','rejected','no']].forEach(([t,s,k])=>{const b=el('button',k,t);b.onclick=async()=>{b.disabled=true;const u=await sb.from('custom_questions').update({status:s}).eq('id',x.id);if(u.error)alert(u.error.message);load()};row.append(b)});c.append(row);return c}));
+ if(!r.data.length)$('list').textContent='Kono notun request nei.';
+}
+(async()=>{if(!await session())return;
+ if((await sb.rpc('is_q_admin')).data!==true)return document.querySelector('main').replaceChildren(el('div','card','🔒 Shudhu admin-der jonno (questions.sql run korechen to?)'));
+ $('auto').checked=!!(await sb.from('question_settings').select('auto_approve').single()).data?.auto_approve;$('auto').disabled=false;
+ $('auto').onchange=async e=>{const u=await sb.from('question_settings').update({auto_approve:e.target.checked}).eq('id',1);if(u.error){alert(u.error.message);e.target.checked=!e.target.checked}};
+ load();setInterval(load,20000)})();
+</script></body></html>

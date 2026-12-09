@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MCQ Challenge</title>
+<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('dashTheme')||'vivid')}catch(e){}</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&family=Sora:wght@700;800&family=Hind+Siliguri:wght@500;600;700&display=swap">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.1/dist/umd/supabase.js"></script>
+<style>
+:root{--bg:#0b0f26;--ink:#fff;--mute:#aab4d8;--card:rgba(255,255,255,.07);--edge:rgba(255,255,255,.15);--a:#a855f7;--b:#00b4d8;--ok:#22c55e;--bad:#f87171}
+[data-theme=sunrise],[data-theme=pop]{--bg:#fff7ef;--ink:#1c1930;--mute:#6b6785;--card:rgba(28,25,48,.05);--edge:rgba(28,25,48,.16)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100dvh;background:radial-gradient(120% 50% at 0% 0%,rgba(124,58,237,.35),transparent 60%),radial-gradient(100% 50% at 100% 100%,rgba(6,182,212,.28),transparent 60%),var(--bg);color:var(--ink);font-family:'Plus Jakarta Sans','Hind Siliguri',sans-serif;display:flex;justify-content:center}
+[data-theme=sunrise] body,[data-theme=pop] body{background:var(--bg)}
+.wrap{width:100%;max-width:440px;padding:calc(18px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;min-height:100dvh}
+.back{align-self:flex-start;color:var(--mute);text-decoration:none;font-weight:700;font-size:14px;padding:6px 0}
+h1{font:800 34px/1.1 'Sora',sans-serif;margin:14px 0 6px;letter-spacing:-.5px}
+h1 span{background:linear-gradient(135deg,#ff7a45,var(--a));-webkit-background-clip:text;background-clip:text;color:transparent}
+p.sub{margin:0 0 22px;color:var(--mute);font-size:15px;line-height:1.5}
+.screen{display:none;flex:1;flex-direction:column}
+.screen.on{display:flex;animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+.btn{width:100%;border:0;border-radius:16px;padding:16px;font:800 16px 'Plus Jakarta Sans',sans-serif;color:#fff;cursor:pointer;background:linear-gradient(135deg,#ff7a45,#ff2d6f);box-shadow:0 12px 26px -10px #ff2d6f;transition:transform .15s}
+.btn:active{transform:scale(.97)}
+.btn.alt{background:linear-gradient(135deg,var(--a),var(--b));box-shadow:0 12px 26px -10px var(--a)}
+.btn.ghost{background:var(--card);color:var(--ink);box-shadow:none;border:1px solid var(--edge)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.or{text-align:center;color:var(--mute);font-weight:700;font-size:12px;letter-spacing:1px;margin:20px 0}
+.code-in{width:100%;padding:15px;margin-bottom:12px;text-align:center;text-transform:uppercase;letter-spacing:8px;font:800 24px 'Sora',sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--edge);border-radius:16px;outline:0}
+.code-in:focus{border-color:var(--a)}
+.lbl{font-weight:800;font-size:12px;letter-spacing:1.5px;color:var(--mute);margin:0 0 10px}
+.picks{display:grid;gap:12px;margin-bottom:20px}
+.pk{--g:#a855f7;position:relative;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;padding:14px 14px 19px;border-radius:20px;border:2px solid var(--edge);background:var(--card);color:var(--ink);cursor:pointer;overflow:hidden;user-select:none;-webkit-user-select:none;animation:pkin .55s cubic-bezier(.2,.9,.3,1.15) backwards;transition:transform .25s,border-color .3s,box-shadow .3s,background .3s}
+.pk:nth-child(2){animation-delay:.08s}.pk:nth-child(3){animation-delay:.16s}.pk:nth-child(4){animation-delay:.24s}
+@keyframes pkin{from{opacity:0;transform:translateY(20px) scale(.95)}}
+.pk:active{transform:scale(.985)}
+.pk.on{border-color:var(--g);background:rgba(168,85,247,.12);background:linear-gradient(135deg,color-mix(in srgb,var(--g) 22%,transparent),color-mix(in srgb,var(--g) 5%,transparent));box-shadow:0 16px 32px -16px var(--g),0 0 0 4px color-mix(in srgb,var(--g) 14%,transparent)}
+.shine{position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.3) 50%,transparent 65%);transform:translateX(-120%)}
+.pk.on .shine{animation:shine 3s ease-in-out infinite}
+@keyframes shine{0%,55%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+.ic{position:relative;width:52px;height:52px;border-radius:17px;display:grid;place-items:center;font-size:25px;color:#fff;box-shadow:0 10px 18px -8px var(--g);transition:transform .4s cubic-bezier(.2,.9,.3,1.5)}
+.pk.on .ic{animation:flo 3.2s ease-in-out infinite}
+@keyframes flo{0%,100%{transform:scale(1.08) rotate(-6deg)}50%{transform:scale(1.08) rotate(6deg) translateY(-3px)}}
+.badge{position:absolute;right:-7px;top:-7px;width:22px;height:22px;border-radius:50%;background:var(--g);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center;border:2px solid var(--bg);transform:scale(0);transition:transform .35s cubic-bezier(.2,.9,.3,1.9)}
+.pk.on .badge{transform:scale(1)}
+.tx{min-width:0}
+.tx b{display:block;font-size:18px;font-weight:800;letter-spacing:-.2px}
+.tx small{display:block;color:var(--mute);font-weight:600;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stp{display:flex;flex-direction:column;align-items:center;gap:4px}
+.stp .r{display:flex;align-items:center;gap:3px;background:var(--card);border:1px solid var(--edge);border-radius:15px;padding:3px}
+.stp button{width:31px;height:31px;border:0;border-radius:12px;font:800 19px/1 'Sora',sans-serif;color:#fff;background:var(--g);cursor:pointer;touch-action:manipulation;transition:transform .12s,opacity .2s,filter .2s}
+.stp button:active{transform:scale(.84)}
+.stp button:disabled{opacity:.3;filter:grayscale(1);cursor:not-allowed}
+.num{display:inline-block;min-width:32px;text-align:center;font:800 18px 'Sora',sans-serif}
+.num.bump{animation:bump .32s ease}
+.num.nope{animation:nope .3s ease}
+@keyframes bump{40%{transform:scale(1.45);color:var(--g)}}
+@keyframes nope{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.stp small{font-size:9px;font-weight:800;letter-spacing:1.5px;color:var(--mute)}
+.meter{position:absolute;left:0;right:0;bottom:0;height:5px;background:rgba(127,127,127,.16)}
+.meter i{display:block;height:100%;background:var(--g);border-radius:0 5px 5px 0;transition:width .4s cubic-bezier(.2,.9,.3,1.1)}
+.opt{animation:optin .38s cubic-bezier(.2,.9,.3,1.2) backwards}
+@keyframes optin{from{opacity:0;transform:translateX(-16px)}}
+.mxrow{--g:#ff4d6d;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;margin:0 0 14px;border-radius:18px;border:2px solid var(--edge);background:var(--card);animation:pkin .55s .32s cubic-bezier(.2,.9,.3,1.15) backwards}
+.mxrow b{display:block;font-size:16px}
+.mxrow>div:first-child small{color:var(--mute);font-weight:600;font-size:12px}
+.plist{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:100%}
+.pl2{display:flex;align-items:center;gap:8px;padding:5px 12px 5px 5px;border-radius:999px;background:var(--card);border:1px solid var(--edge);font-weight:700;font-size:14px;animation:pop2 .45s cubic-bezier(.2,.9,.3,1.6) backwards}
+.pl2 .av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--a),var(--b));color:#fff;font-weight:800;font-size:13px}
+.pl2 em{font-style:normal;font-size:9px;font-weight:800;letter-spacing:1px;color:var(--mute)}
+.pl2 em.you{color:var(--ok)}
+@keyframes pop2{from{opacity:0;transform:scale(.4)}}
+.rank{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0 8px;margin:6px 0 10px}
+.rank::-webkit-scrollbar{display:none}
+.chip{flex:none;min-width:92px;max-width:150px;padding:8px 12px;border-radius:14px;background:var(--card);border:1px solid var(--edge)}
+.chip.me{border-color:var(--ok);background:rgba(34,197,94,.12)}
+.chip.left{opacity:.45}
+.chip i{font-style:normal;font-weight:800;font-size:11px;color:var(--mute)}
+.chip b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip span{font:800 17px 'Sora',sans-serif}
+.chip small{margin-left:6px;color:var(--mute);font-weight:700;font-size:11px}
+.row{padding:12px 16px}
+.msg{min-height:20px;margin-top:14px;text-align:center;color:var(--bad);font-weight:700;font-size:14px}
+.how{margin-top:auto;padding-top:24px;color:var(--mute);font-size:13px;line-height:1.6}
+.center{align-items:center;justify-content:center;text-align:center;gap:14px}
+.big-code{font:800 46px 'Sora',sans-serif;letter-spacing:10px;padding:16px 10px 16px 24px;border-radius:20px;background:var(--card);border:2px dashed var(--a)}
+.pulse{width:14px;height:14px;border-radius:50%;background:var(--ok);animation:pu 1.4s ease-out infinite}
+@keyframes pu{0%{box-shadow:0 0 0 0 rgba(34,197,94,.7)}100%{box-shadow:0 0 0 18px rgba(34,197,94,0)}}
+.count{font:800 120px 'Sora',sans-serif;background:linear-gradient(135deg,#ff7a45,var(--a));-webkit-background-clip:text;background-clip:text;color:transparent;animation:pop .9s ease infinite}
+@keyframes pop{0%{transform:scale(.4);opacity:0}30%{transform:scale(1.1);opacity:1}100%{transform:scale(1)}}
+.vs{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin:6px 0 16px}
+.pl{background:var(--card);border:1px solid var(--edge);border-radius:16px;padding:10px 12px;min-width:0}
+.pl.me{border-color:var(--ok)}
+.pl b{display:block;font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl strong{font:800 24px 'Sora',sans-serif}
+.pl small{color:var(--mute);font-weight:700;font-size:11px;margin-left:6px}
+.vs i{font:800 14px 'Sora',sans-serif;color:var(--mute);font-style:normal}
+.track{height:8px;border-radius:9px;background:var(--card);overflow:hidden;margin-bottom:6px}
+#bar{height:100%;width:100%;background:linear-gradient(90deg,var(--ok),#ffd000,var(--bad));background-size:300% 100%;border-radius:9px}
+.qn{color:var(--mute);font-weight:700;font-size:13px;margin:8px 0 10px}
+.qt{font:700 20px/1.45 'Plus Jakarta Sans','Hind Siliguri',sans-serif;margin-bottom:18px}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;padding:15px 16px;border-radius:14px;border:1.5px solid var(--edge);background:var(--card);color:var(--ink);font:600 16px 'Plus Jakarta Sans','Hind Siliguri',sans-serif;cursor:pointer;transition:transform .15s,border-color .2s,background .2s}
+.opt:active{transform:scale(.98)}
+.opt.ok{border-color:var(--ok);background:rgba(34,197,94,.22)}
+.opt.bad{border-color:var(--bad);background:rgba(248,113,113,.22)}
+.opts.lock .opt{pointer-events:none}
+.emoji{font-size:72px}
+.res h2{font:800 30px 'Sora',sans-serif;margin:0}
+.tbl{width:100%;display:grid;gap:10px;margin:8px 0}
+.row{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-radius:14px;background:var(--card);border:1px solid var(--edge);font-weight:700}
+.row.w{border-color:var(--ok)}
+.row em{font-style:normal;color:var(--mute);font-size:13px;margin-left:8px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="index.html" id="back">← Dashboard</a>
+
+  <!-- LOBBY -->
+  <section class="screen on" id="lobby">
+    <h1>MCQ <span>Challenge</span></h1>
+    <p class="sub">Challenge your friends to a quiz duel. Same questions, same timer, highest score wins.</p>
+    <div class="lbl">PICK YOUR QUIZ</div>
+    <div class="picks" id="picks"></div>
+    <div class="mxrow">
+      <div><b>Players</b><small id="mxl">1v1 duel</small></div>
+      <div class="stp"><div class="r"><button id="mxm" aria-label="Fewer players">−</button><span class="num" id="mxn">2</span><button id="mxp" aria-label="More players">+</button></div><small>MAX</small></div>
+    </div>
+    <button class="btn" id="mk" disabled>⚡ Create a challenge</button>
+    <div class="or">OR ACCEPT ONE</div>
+    <input class="code-in" id="codeIn" maxlength="5" placeholder="CODE" autocomplete="off" autocapitalize="characters">
+    <button class="btn alt" id="jn" disabled>Join with code</button>
+    <div class="msg" id="msg"></div>
+    <div class="how">How it works: pick a quiz, choose how many players, create a challenge and send the 5-letter code. The host starts the duel once everyone has joined. 15 seconds per question, ties are broken by speed.</div>
+  </section>
+
+  <!-- WAITING -->
+  <section class="screen center" id="wait">
+    <div class="pulse"></div>
+    <div id="wtitle" style="font-weight:800;font-size:18px">Waiting for players…</div>
+    <div id="wsub" style="font-weight:700;color:var(--mute)"></div>
+    <div class="big-code" id="bigCode">-----</div>
+    <div id="hint" style="color:var(--mute);font-size:14px"></div>
+    <div id="pcount" style="font-weight:800"></div>
+    <div class="plist" id="plist"></div>
+    <button class="btn" id="start" style="max-width:300px" disabled>Waiting for a friend…</button>
+    <button class="btn alt" id="share" style="max-width:300px">Share challenge</button>
+    <button class="btn ghost" id="cancel" style="max-width:300px">Cancel</button>
+  </section>
+
+  <!-- COUNTDOWN -->
+  <section class="screen center" id="cd">
+    <div style="color:var(--mute);font-weight:700" id="cdVs"></div>
+    <div class="count" id="cdN">3</div>
+  </section>
+
+  <!-- DUEL -->
+  <section class="screen" id="duel">
+    <div class="rank" id="rank"></div>
+    <div class="track"><div id="bar"></div></div>
+    <div class="qn" id="qn"></div>
+    <div class="qt" id="qt"></div>
+    <div class="opts" id="opts"></div>
+  </section>
+
+  <!-- RESULT -->
+  <section class="screen center res" id="result">
+    <div class="emoji" id="rEmoji">⏳</div>
+    <h2 id="rTitle">Finished!</h2>
+    <div style="color:var(--mute)" id="rSub"></div>
+    <div class="tbl" id="rTbl"></div>
+    <button class="btn" id="again" style="display:none">Play again</button>
+    <button class="btn ghost" id="home">Back to dashboard</button>
+  </section>
+</div>
+
+<script src="custom-questions.js"></script>
+<script>
+/* ====== EDIT HERE: dashboard / login file-er moto same URL ar key ====== */
+const SUPABASE_URL='https://ftkpmxgmlcqngvacvghh.supabase.co';
+const SUPABASE_KEY='sb_publishable_SYP9MBqlQKOnh6ha6RksSQ_17vdEMgv';
+const LOGIN_PAGE='loginpage.html';
+const TQ=15;     // seconds per question
+/* ====== QUESTION BANK: proti quiz-er qs:[ ] list-e nijer MCQ gulo paste koro. Format: q = question, o = 4 options, a = sothik option-er number (0 theke shuru). Sample gulo muche felo. ====== */
+const QUIZZES={
+ mdc:{name:'MDC · Political Economy',sub:'Political Economy',icon:'📈',color:'linear-gradient(145deg,#12e0b8,#0a7cff)',cat:'political',qs:[
+  {q:"তুলনামূলক খরচ সুবিধার তত্ত্ব কে প্রদান করেছেন?",o:["ডেভিড রিকার্ডো", "অ্যাডাম স্মিথ", "কার্ল মার্কস", "আলফ্রেড মার্শাল"],a:0},
+  {q:"দেশের মধ্যে পণ্য বিনিময়কে কী ধরনের বাণিজ্য বলা হয়?",o:["অভ্যন্তরীণ বাণিজ্য", "আন্তর্জাতিক বাণিজ্য", "বৈদেশিক বাণিজ্য", "আন্তঃমহাদেশীয় বাণিজ্য"],a:0},
+  {q:"বিশ্বব্যাপী উন্নয়ন ও দারিদ্র্য দূরীকরণে গুরুত্বপূর্ণ ভূমিকা পালন করে কোন সংস্থা?",o:["World Bank", "WTO", "SEBI", "RBI"],a:0},
+  {q:"আধুনিকীকরণ তত্ত্বের অন্যতম গুরুত্বপূর্ণ প্রবক্তা কে?",o:["W. W. Rostow", "Karl Marx", "David Ricardo", "John Maynard Keynes"],a:0},
+  {q:"অসম বিকাশ বা অসম বিনিয়োগের ধারণার সঙ্গে কোন দুই অর্থনীতিবিদ যুক্ত?",o:["ইমানুয়েল ওয়ালারস্টাইন ও সামির আমিন", "অ্যাডাম স্মিথ ও ডেভিড রিকার্ডো", "কার্ল মার্কস ও আলফ্রেড মার্শাল", "রিকার্ডো ও রবার্ট সলো"],a:0},
+  {q:"কেন্দ্রীভূত সমাজতান্ত্রিক পরিকল্পনার ঐতিহাসিক পথিকৃৎ হিসেবে কোন দেশ পরিচিত?",o:["রাশিয়া/সোভিয়েত ইউনিয়ন", "মার্কিন যুক্তরাষ্ট্র", "জাপান", "ব্রিটেন"],a:0},
+  {q:"আন্তর্জাতিক মুদ্রা তহবিল (IMF) প্রতিষ্ঠার সিদ্ধান্ত কোন সালে গৃহীত হয়েছিল?",o:["১৯৪৪", "১৯১৯", "১৯৩৯", "১৯৫৫"],a:0},
+  {q:"IMF-এর Executive Board-এ বর্তমানে কতজন Executive Director থাকেন?",o:["২৪ জন", "১২ জন", "২০ জন", "৩০ জন"],a:0},
+  {q:"World Bank প্রতিষ্ঠার সঙ্গে কোন সালটি যুক্ত?",o:["১৯৪৪", "১৯৩৫", "১৯৫০", "১৯৬৫"],a:0},
+  {q:"World Bank-এর সদর দপ্তর কোথায়?",o:["ওয়াশিংটন, ডি.সি.", "লন্ডন", "জেনেভা", "প্যারিস"],a:0},
+  {q:"IMF-এর সদস্যদেশের সংখ্যা কত?",o:["১৯০", "১৭০", "১৮০", "২০০"],a:0},
+  {q:"World Bank-এর Development Committee কোন সালে প্রতিষ্ঠিত হয়?",o:["১৯৭৪", "১৯৬৪", "১৯৮৪", "১৯৯৪"],a:0},
+  {q:"সাম্প্রতিক বছরগুলিতে বিশ্বের বৃহত্তম FDI প্রাপক দেশগুলির মধ্যে কোন দেশটি গুরুত্বপূর্ণ স্থান অধিকার করেছে?",o:["মার্কিন যুক্তরাষ্ট্র", "ভুটান", "নেপাল", "মালদ্বীপ"],a:0},
+  {q:"The Political Economy of Growth গ্রন্থটির লেখক কে?",o:["Paul A. Baran", "Adam Smith", "David Ricardo", "W. W. Rostow"],a:0},
+  {q:"Paul Baran-এর উন্নয়ন বিশ্লেষণ কোন ধারার সঙ্গে সবচেয়ে বেশি সম্পর্কিত?",o:["নব্য-মার্কসবাদী রাজনৈতিক অর্থনীতি", "বিশুদ্ধ মুদ্রাবাদ", "ক্লাসিক্যাল উপযোগবাদ", "অস্ট্রিয়ান ব্যবসায়চক্র তত্ত্ব"],a:0},
+  {q:"অনুন্নয়ন বলতে সাধারণত কী বোঝায়?",o:["দেশের অর্থনৈতিক ও সামাজিক উন্নয়নের নিম্ন স্তর", "দেশের সব পণ্যের দাম বৃদ্ধি", "শুধুমাত্র রপ্তানি বৃদ্ধি", "সম্পূর্ণ কর্মসংস্থান অর্জন"],a:0},
+  {q:"Political Economy বা রাজনৈতিক অর্থনীতির মূল আলোচ্য বিষয় কী?",o:["রাজনীতি ও অর্থনীতির পারস্পরিক সম্পর্ক", "কেবল প্রাকৃতিক সম্পদ", "কেবল জনসংখ্যা গণনা", "শুধু বৈদেশিক মুদ্রা"],a:0},
+  {q:"Surplus Value বা উদ্বৃত্ত মূল্যের ধারণাটি কার সঙ্গে যুক্ত?",o:["Karl Marx", "Adam Smith", "David Ricardo", "W. W. Rostow"],a:0},
+  {q:"মার্কসের মতে ইতিহাসের প্রধান চালিকাশক্তি কী?",o:["শ্রেণিসংগ্রাম", "জলবায়ু পরিবর্তন", "বৈদেশিক বাণিজ্য", "মুদ্রাস্ফীতি"],a:0},
+  {q:"The Wealth of Nations গ্রন্থটি কোন সালে প্রকাশিত হয়?",o:["১৭৭৬", "১৭৮৯", "১৮৪৮", "১৮৯০"],a:0},
+  {q:"Microeconomics-এর অন্যতম প্রধান প্রতিষ্ঠাতা হিসেবে কাকে বিবেচনা করা হয়?",o:["Alfred Marshall", "Karl Marx", "Paul Baran", "W. W. Rostow"],a:0},
+  {q:"Alfred Marshall-এর Principles of Economics গ্রন্থটি কোন সালে প্রকাশিত হয়?",o:["১৮৯০", "১৭৭৬", "১৮৪৮", "১৯৩৬"],a:0},
+  {q:"অর্থনৈতিক ব্যবস্থার দুটি বহুল আলোচিত ধরন কোনগুলি?",o:["সমাজতন্ত্র ও পুঁজিবাদ", "আমদানি ও রপ্তানি", "মুদ্রাস্ফীতি ও মুদ্রাসংকোচন", "FDI ও FII"],a:0},
+  {q:"ধ্রুপদি রাজনৈতিক অর্থনীতির গুরুত্বপূর্ণ প্রবক্তাদের মধ্যে কারা রয়েছেন?",o:["Adam Smith ও David Ricardo", "Einstein ও Newton", "Rostow ও Keynes", "WTO ও IMF"],a:0},
+  {q:"The Communist Manifesto কোন সালে প্রকাশিত হয়?",o:["১৮৪৮", "১৭৭৬", "১৮৯০", "১৯৪৪"],a:0},
+  {q:"IPE-এর পূর্ণরূপ কী?",o:["International Political Economy", "Indian Public Enterprise", "International Private Exchange", "Internal Planning Economics"],a:0},
+  {q:"মার্কসবাদী রাজনৈতিক অর্থনীতির বিশ্লেষণে কোন বিষয়টি গুরুত্বপূর্ণ?",o:["শ্রেণি বিশ্লেষণ ও সামাজিক পরিবর্তন", "কেবল আবহাওয়ার পূর্বাভাস", "শুধুমাত্র ব্যক্তিগত সঞ্চয়", "কেবল জনসংখ্যা গণনা"],a:0},
+  {q:"রাজনীতি ও অর্থনীতি প্রধানত কোন ধরনের বিদ্যার সঙ্গে সম্পর্কিত?",o:["সমাজবিজ্ঞান", "জ্যোতির্বিজ্ঞান", "উদ্ভিদবিজ্ঞান", "ভূতত্ত্ব"],a:0},
+  {q:"Theory of Games and Economic Behavior গ্রন্থটির লেখক কারা?",o:["John von Neumann ও Oskar Morgenstern", "Adam Smith ও David Ricardo", "Karl Marx ও Friedrich Engels", "Alfred Marshall ও Paul Baran"],a:0},
+  {q:"অবাধ অর্থনৈতিক নীতি বা Laissez-faire-এর সঙ্গে কোন অর্থনীতিবিদ বিশেষভাবে যুক্ত?",o:["Adam Smith", "Karl Marx", "John Maynard Keynes", "Paul Baran"],a:0},
+  {q:"বাজারের ব্যর্থতা সংশোধনে এবং অর্থনীতিতে সরকারি হস্তক্ষেপের প্রয়োজনীয়তায় কোন মতবাদ বিশেষ গুরুত্ব দেয়?",o:["কেনসীয় অর্থনীতি", "বিশুদ্ধ Laissez-faire", "Mercantilism-এর কঠোর রূপ", "কেবল তুলনামূলক সুবিধার তত্ত্ব"],a:0},
+  {q:"বাণিজ্যের প্রধান কাজ কী?",o:["পণ্য ও পরিষেবার বিনিময়", "শুধু কর আদায়", "শুধু মুদ্রা ছাপানো", "কেবল জনসংখ্যা নিয়ন্ত্রণ"],a:0},
+  {q:"ভারতের পুঁজিবাজার নিয়ন্ত্রণের সঙ্গে কোন দুটি সংস্থা বিশেষভাবে যুক্ত?",o:["RBI ও SEBI", "IMF ও WTO", "UNCTAD ও World Bank", "ILO ও UNESCO"],a:0},
+  {q:"যে দায় সাধারণত এক বছরের মধ্যে পরিশোধ করতে হয়, তাকে কী বলা হয়?",o:["বর্তমান দায় (Current Liabilities)", "স্থায়ী সম্পদ", "দীর্ঘমেয়াদি বিনিয়োগ", "মালিকানা মূলধন"],a:0},
+  {q:"FDI-এর পূর্ণরূপ কী?",o:["Foreign Direct Investment", "Foreign Domestic Income", "Federal Development Index", "Financial Deposit Institution"],a:0},
+  {q:"BPO-এর পূর্ণরূপ কী?",o:["Business Process Outsourcing", "Banking Payment Order", "Business Planning Office", "Budget Policy Operation"],a:0},
+  {q:"আমদানিকৃত পণ্যের ওপর আরোপিত শুল্ককে কী বলা হয়?",o:["Tariff", "Subsidy", "Dividend", "Deposit"],a:0},
+  {q:"মুদ্রার অবমূল্যায়নের একটি সম্ভাব্য উদ্দেশ্য কী?",o:["রপ্তানিকে উৎসাহিত করা", "আমদানি সবসময় বিনামূল্যে করা", "সরকারি ব্যয় শূন্য করা", "সব কর তুলে দেওয়া"],a:0},
+  {q:"রপ্তানি বৃদ্ধির একটি প্রধান অর্থনৈতিক লক্ষ্য কী?",o:["বৈদেশিক মুদ্রা আয় বৃদ্ধি করা", "সব ধরনের উৎপাদন বন্ধ করা", "আমদানি শুল্ক সবসময় বাড়ানো", "অভ্যন্তরীণ বাণিজ্য বন্ধ করা"],a:0},
+  {q:"WTO কবে কার্যক্রম শুরু করে এবং GATT-এর পরবর্তী প্রাতিষ্ঠানিক কাঠামো হিসেবে আত্মপ্রকাশ করে?",o:["১ জানুয়ারি ১৯৯৫", "১ জানুয়ারি ১৯৮৫", "১ জানুয়ারি ১৯৯০", "১ জানুয়ারি ২০০০"],a:0},
+  {q:"অবাধ বাণিজ্য নীতির প্রসার বিশেষভাবে কোন শতকের সঙ্গে যুক্ত?",o:["উনবিংশ শতক", "ষোড়শ শতক", "সপ্তদশ শতক", "একবিংশ শতক"],a:0},
+  {q:"Opportunity Cost Theory বা সুযোগব্যয় তত্ত্বের সঙ্গে কোন অর্থনীতিবিদ বিশেষভাবে যুক্ত?",o:["Gottfried Haberler", "Alfred Marshall", "Paul A. Baran", "W. W. Rostow"],a:0},
+  {q:"First Mover Advantage ধারণাটি কোন তত্ত্বের সঙ্গে সম্পর্কিত?",o:["নতুন বাণিজ্য তত্ত্ব (New Trade Theory)", "জনসংখ্যা তত্ত্ব", "পরিমাণ তত্ত্ব", "উদ্বৃত্ত মূল্য তত্ত্ব"],a:0},
+  {q:"WTO-এর পূর্ণরূপ কী?",o:["World Trade Organization", "World Tax Organization", "World Transport Office", "World Tourism Organization"],a:0},
+  {q:"অনুন্নয়নের সম্ভাব্য কারণগুলির মধ্যে কোনগুলি রয়েছে?",o:["দারিদ্র্য, নিরক্ষরতা ও উচ্চ জনসংখ্যা বৃদ্ধির হার", "শুধু উচ্চ রপ্তানি", "সম্পূর্ণ কর্মসংস্থান", "সর্বজনীন উচ্চ উৎপাদনশীলতা"],a:0},
+  {q:"বিশ্ব-ব্যবস্থা তত্ত্বের (World-Systems Theory) প্রধান প্রবক্তা কে?",o:["Immanuel Wallerstein", "David Ricardo", "Alfred Marshall", "John Maynard Keynes"],a:0},
+  {q:"আন্তর্জাতিক অর্থনৈতিক প্রবাহের গুরুত্বপূর্ণ ধরন কোনগুলি?",o:["বাণিজ্য ও বিনিয়োগ", "শুধু স্থানীয় নির্বাচন", "শুধু আবহাওয়ার পরিবর্তন", "কেবল জনসংখ্যা গণনা"],a:0},
+  {q:"LDC-এর পূর্ণরূপ কী?",o:["Least Developed Countries", "Local Development Council", "Large Domestic Companies", "Limited Development Corporation"],a:0},
+  {q:"কর্মসংস্থানের ক্ষেত্রে বিশ্বের বৃহৎ বহুজাতিক খুচরো ব্যবসা প্রতিষ্ঠানের একটি উদাহরণ কোনটি?",o:["Walmart", "IMF", "WTO", "UNCTAD"],a:0},
+  {q:"New International Economic Order (NIEO) ঘোষণার সঙ্গে কোন সালটি যুক্ত?",o:["১৯৭৪", "১৯৪৪", "১৯৫৫", "১৯৯৫"],a:0},
+  {q:"পরিকল্পনা প্রক্রিয়ার একটি প্রাথমিক ধাপ কী?",o:["লক্ষ্য নির্ধারণ", "ফলাফল না মেপে পরিকল্পনা বন্ধ করা", "সব তথ্য উপেক্ষা করা", "বাজেটের হিসাব বাদ দেওয়া"],a:0},
+  {q:"উন্নয়নশীল দেশের দ্রুত অর্থনৈতিক উন্নয়নের জন্য কোন বিষয়টি গুরুত্বপূর্ণ?",o:["বাজারব্যবস্থা ও প্রয়োজনীয় সরকারি হস্তক্ষেপের মধ্যে উপযুক্ত সমন্বয়", "সব বাজার স্থায়ীভাবে বন্ধ করা", "সব ধরনের পরিকল্পনা নিষিদ্ধ করা", "উৎপাদন সম্পূর্ণ বন্ধ রাখা"],a:0},
+  {q:"GATT-এর প্রধান উদ্দেশ্য কী ছিল?",o:["আন্তর্জাতিক বাণিজ্যে বাধা কমানো এবং বহুপাক্ষিক বাণিজ্য সম্প্রসারণ করা", "সব আন্তর্জাতিক বাণিজ্য বন্ধ করা", "শুধু একটি দেশের রপ্তানি নিয়ন্ত্রণ করা", "বিশ্বব্যাপী সব মুদ্রার মান এক করা"],a:0},
+  {q:"GATT-এর কোন বাণিজ্য আলোচনা-রাউন্ডের ফলে ১৯৯৫ সালে WTO প্রতিষ্ঠিত হয়?",o:["উরুগুয়ে রাউন্ড", "জেনেভা রাউন্ড", "টোকিও রাউন্ড", "দোহা রাউন্ড"],a:0}
+ ]},
+ vac:{name:'VAC · Understanding India',sub:'Understanding India',icon:'🗺️',color:'linear-gradient(145deg,#ffd000,#ff7a00)',cat:'india',qs:[
+  {q:"‘হিন্দ স্বরাজ’ গ্রন্থটি কে রচনা করেছেন?",o:["রবীন্দ্রনাথ ঠাকুর", "মহাত্মা গান্ধী", "জওহরলাল নেহরু", "বাল গঙ্গাধর তিলক"],a:1},
+  {q:"মহাত্মা গান্ধী কোন নামে বিশেষভাবে পরিচিত?",o:["দেশবন্ধু", "লোকমান্য", "মহাত্মা", "নেতাজি"],a:2},
+  {q:"গান্ধীজীর দর্শনে ‘অহিংসা’ শব্দটি কোন ধরনের অর্থ প্রকাশ করে?",o:["সম্পূর্ণ নঞর্থক ধারণা", "সদর্থক নৈতিক আদর্শ", "রাজনৈতিক ক্ষমতার ধারণা", "ব্যক্তিগত স্বার্থের ধারণা"],a:1},
+  {q:"অহিংসাকে সদর্থক শব্দ বলা হয় কেন?",o:["এটি কেবল শারীরিক আক্রমণ থেকে বিরত থাকার কথা বলে", "এটি অন্যায়ের সামনে নীরব থাকার শিক্ষা দেয়", "এটি প্রেম, সহমর্মিতা ও সক্রিয় কল্যাণের আদর্শ প্রকাশ করে", "এটি কেবল রাষ্ট্রের আইন মেনে চলার নির্দেশ দেয়"],a:2},
+  {q:"সাধারণ অর্থে ‘স্বরাজ’ বলতে কী বোঝায়?",o:["বিদেশি শাসকের অধীনে প্রশাসনিক সংস্কার", "দেশীয় শাসন বা স্বশাসন", "কেবল অর্থনৈতিক সমৃদ্ধি", "ধর্মীয় প্রতিষ্ঠানের শাসন"],a:1},
+  {q:"গান্ধীজীর স্বরাজ-ধারণার প্রকৃত তাৎপর্য কোনটি?",o:["কেবল বিদেশি শাসনের অবসান", "শুধু রাজনৈতিক ক্ষমতা অর্জন", "রাজনৈতিক স্বাধীনতার পাশাপাশি আত্মশাসন ও নৈতিক স্বাধীনতা", "কেবল দেশীয় শিল্পের প্রসার"],a:2},
+  {q:"‘সর্বোদয়’ শব্দের অর্থ কী?",o:["কেবল দরিদ্র শ্রেণির উন্নতি", "সংখ্যাগরিষ্ঠ মানুষের রাজনৈতিক ক্ষমতা", "সকলের কল্যাণ ও উন্নতি", "ব্যক্তিগত সম্পদের সর্বাধিক বৃদ্ধি"],a:2},
+  {q:"‘Unto This Last’ গ্রন্থটির রচয়িতা কে?",o:["জন স্টুয়ার্ট মিল", "জন রাসকিন", "হেনরি ডেভিড থোরো", "লিও টলস্টয়"],a:1},
+  {q:"গান্ধীজীর সত্যাগ্রহের মূল ভিত্তি কী?",o:["রাজনৈতিক শক্তি", "সামরিক প্রতিরোধ", "অহিংসা ও সত্যের প্রতি নিষ্ঠা", "অর্থনৈতিক চাপ"],a:2},
+  {q:"গান্ধীজীর মতে সর্বোচ্চ ধর্ম কোনটি?",o:["সম্পদ অর্জন", "অহিংসা", "রাজনৈতিক কর্তৃত্ব", "সামাজিক মর্যাদা"],a:1},
+  {q:"গুজরাটি ভাষায় ‘সভ্যতা’ বোঝাতে গান্ধীজী ‘হিন্দ স্বরাজ’-এ কোন ধারণাটি ব্যবহার করেছেন?",o:["সৎ আচরণ বা সদাচার", "রাজনৈতিক আধিপত্য", "যান্ত্রিক উন্নতি", "পাশ্চাত্য অনুকরণ"],a:0},
+  {q:"‘হিন্দ স্বরাজ’ প্রথম কোন ভাষায় প্রকাশিত হয়?",o:["ইংরেজি", "হিন্দি", "গুজরাটি", "বাংলা"],a:2},
+  {q:"‘Indian Opinion’ পত্রিকাটির সঙ্গে কোন ব্যক্তির নাম বিশেষভাবে যুক্ত?",o:["মহাত্মা গান্ধী", "দাদাভাই নওরোজি", "বাল গঙ্গাধর তিলক", "গোপালকৃষ্ণ গোখলে"],a:0},
+  {q:"গান্ধীজীর নৈতিক দর্শনে সর্বোচ্চ গুরুত্ব কোন আদর্শটি পায়?",o:["সত্যাগ্রহ", "ভোগবাদ", "ক্ষমতার কেন্দ্রীকরণ", "বস্তুগত সাফল্য"],a:0},
+  {q:"গান্ধীজীর মতে সত্যাগ্রহ পরিচালনার প্রধান অন্তর্নিহিত শক্তি কী?",o:["প্রতিশোধস্পৃহা", "বিবেক", "সামরিক ক্ষমতা", "সংখ্যাগরিষ্ঠের চাপ"],a:1},
+  {q:"মহাত্মা গান্ধী কোন সালে দক্ষিণ আফ্রিকায় যান?",o:["১৮৮৫ সালে", "১৮৯০ সালে", "১৮৯৩ সালে", "১৯০১ সালে"],a:2},
+  {q:"সত্যাগ্রহের একটি প্রধান বৈশিষ্ট্য কোনটি?",o:["প্রতিপক্ষকে শারীরিকভাবে পরাজিত করা", "অন্যায়ের বিরুদ্ধে অহিংস প্রতিরোধ", "ব্যক্তিগত প্রতিহিংসা চরিতার্থ করা", "বিরোধী মতকে বলপ্রয়োগে দমন করা"],a:1},
+  {q:"গান্ধীজী বর্ণব্যবস্থার ধারণাকে ঐতিহ্যগতভাবে কোনটির সঙ্গে যুক্ত করেছেন?",o:["বর্ণাশ্রম ধর্ম", "শ্রেণিসংগ্রাম", "উপযোগবাদ", "সামাজিক চুক্তি"],a:0},
+  {q:"‘The Religion of Man’ গ্রন্থটির রচয়িতা কে?",o:["মহাত্মা গান্ধী", "সর্বপল্লী রাধাকৃষ্ণন", "রবীন্দ্রনাথ ঠাকুর", "শ্রী অরবিন্দ"],a:2},
+  {q:"রবীন্দ্রনাথের মতে ধর্মের মূল ভিত্তি কী?",o:["আচার-অনুষ্ঠানের কঠোর অনুসরণ", "মানবতা ও মানুষের অন্তর্নিহিত উপলব্ধি", "কেবল ধর্মীয় বিধিনিষেধ", "সামাজিক প্রথার অন্ধ অনুকরণ"],a:1},
+  {q:"রবীন্দ্রনাথের মতে ধর্মকে কী হিসেবে ব্যাখ্যা করা যায়?",o:["কেবল প্রাতিষ্ঠানিক বিশ্বাস", "রাজনৈতিক কর্তৃত্বের মাধ্যম", "মানব-উপলব্ধি ও আধ্যাত্মিক চেতনার প্রকাশ", "নিছক সামাজিক রীতি"],a:2},
+  {q:"‘The Religion of Man’ গ্রন্থের প্রধান দার্শনিক ধারণা কোনটি?",o:["বস্তুবাদ", "মানবতাবাদ", "নিরঙ্কুশ স্বার্থবাদ", "রাজনৈতিক বাস্তববাদ"],a:1},
+  {q:"রবীন্দ্রনাথের ধর্মীয় দর্শনের অন্যতম প্রধান লক্ষ্য কী?",o:["ব্যক্তিগত সম্পদ বৃদ্ধি", "মানবজাতির ঐক্য প্রতিষ্ঠা", "ধর্মীয় বিভাজন বৃদ্ধি", "রাজনৈতিক আধিপত্য বিস্তার"],a:1},
+  {q:"রবীন্দ্রনাথের চিন্তায় মানুষ ও ঈশ্বরের সম্পর্ক কেমন?",o:["সম্পূর্ণ বিচ্ছিন্ন ও বিরোধপূর্ণ", "কেবল ভয়ের ওপর প্রতিষ্ঠিত", "অন্তরঙ্গ, আধ্যাত্মিক ও উপলব্ধিনির্ভর", "নিছক আইনগত সম্পর্ক"],a:2},
+  {q:"রবীন্দ্রনাথ মানুষের মধ্যে কোন সত্তার প্রকাশ দেখতে পেয়েছেন?",o:["কেবল জৈবিক সত্তা", "ঐশ্বরিক সত্তা", "কেবল অর্থনৈতিক সত্তা", "যান্ত্রিক সত্তা"],a:1},
+  {q:"‘The Religion of Man’ কোন ধরনের গ্রন্থ?",o:["রাজনৈতিক আত্মজীবনী", "বৈজ্ঞানিক গবেষণাগ্রন্থ", "দার্শনিক ও ধর্মীয় চিন্তামূলক গ্রন্থ", "ঐতিহাসিক উপন্যাস"],a:2},
+  {q:"রবীন্দ্রনাথের ধর্মীয় দর্শনের কেন্দ্রবিন্দুতে কোন বিষয়গুলি বিশেষ গুরুত্ব পেয়েছে?",o:["প্রেম, স্বাধীনতা ও মানবিক ঐক্য", "সম্পদ, ক্ষমতা ও প্রতিযোগিতা", "শাস্তি, ভয় ও কর্তৃত্ব", "আচার, প্রথা ও সামাজিক বিভাজন"],a:0},
+  {q:"রবীন্দ্রনাথের Hibbert Lectures কোন সালে প্রদান করা হয়েছিল?",o:["১৯১৩ সালে", "১৯২১ সালে", "১৯৩০ সালে", "১৯৪১ সালে"],a:2},
+  {q:"রবীন্দ্রনাথের Hibbert Lectures কোথায় প্রদান করা হয়েছিল?",o:["কেমব্রিজ বিশ্ববিদ্যালয়ে", "অক্সফোর্ড বিশ্ববিদ্যালয়ে", "কলকাতা বিশ্ববিদ্যালয়ে", "লন্ডন বিশ্ববিদ্যালয়ে"],a:1},
+  {q:"রবীন্দ্রনাথের মতে মানুষের জীবনের শ্রেষ্ঠ ধর্ম কোনটি?",o:["কেবল আচারনির্ভর ধর্ম", "মানবধর্ম", "রাজনৈতিক ধর্ম", "সম্পদকেন্দ্রিক ধর্ম"],a:1},
+  {q:"রবীন্দ্রনাথের দর্শনে মানুষকে প্রধানত কী হিসেবে দেখা হয়েছে?",o:["নিছক জড় পদার্থ", "কেবল সামাজিক উৎপাদনের উপকরণ", "আধ্যাত্মিক সত্তা", "সম্পূর্ণ স্বার্থপর জীব"],a:2},
+  {q:"‘মানুষ বিশ্ব’ বা ‘The Human Universe’ প্রবন্ধটির লেখক কে?",o:["মহাত্মা গান্ধী", "রবীন্দ্রনাথ ঠাকুর", "বঙ্কিমচন্দ্র চট্টোপাধ্যায়", "স্বামী বিবেকানন্দ"],a:1},
+  {q:"রবীন্দ্রনাথের মতে ঈশ্বরের উপলব্ধি কোথায় সম্ভব?",o:["কেবল বাহ্যিক আচার-অনুষ্ঠানে", "কেবল মন্দিরের মধ্যে", "মানুষের অন্তর ও আত্মিক উপলব্ধিতে", "কেবল প্রাকৃতিক বিজ্ঞানের সূত্রে"],a:2},
+  {q:"ধর্মীয় জীবনের প্রকৃত তাৎপর্য কী?",o:["বাহ্যিক আচার পালনেই সীমাবদ্ধ থাকা", "আত্মিক উপলব্ধি ও মানবিক জীবনের বিকাশ", "সামাজিক মর্যাদা অর্জন করা", "অন্য ধর্মের মানুষকে প্রত্যাখ্যান করা"],a:1},
+  {q:"রবীন্দ্রনাথের প্রাথমিক ধর্মীয় জীবনের সঙ্গে কোন সমাজের সম্পর্ক ছিল?",o:["আর্য সমাজ", "ব্রাহ্মসমাজ", "প্রার্থনা সমাজ", "রামকৃষ্ণ মিশন"],a:1},
+  {q:"রবীন্দ্রনাথের মতে যোগের সঙ্গে কোন ধারণাগুলি সম্পর্কিত?",o:["আত্মসংযম, শৃঙ্খলা ও আত্মত্যাগ", "ভোগ, বিলাস ও প্রতিযোগিতা", "ক্ষমতা, সম্পদ ও আধিপত্য", "নিষ্ক্রিয়তা, উদাসীনতা ও বিচ্ছিন্নতা"],a:0},
+  {q:"রবীন্দ্রনাথের মতে বুদ্ধিবৃত্তি একা আমাদের কী দিতে পারে না?",o:["বাহ্যিক জ্ঞান", "তথ্য সংগ্রহের ক্ষমতা", "অন্তর্দৃষ্টি", "যুক্তি বিশ্লেষণের ক্ষমতা"],a:2},
+  {q:"‘The Gardener’ কাব্যগ্রন্থটির রচয়িতা কে?",o:["কাজী নজরুল ইসলাম", "রবীন্দ্রনাথ ঠাকুর", "মাইকেল মধুসূদন দত্ত", "জীবনানন্দ দাশ"],a:1},
+  {q:"রবীন্দ্রনাথের ধর্মীয় দর্শনে ‘মায়া’ ধারণাটি প্রধানত কোন দার্শনিক সমস্যার সঙ্গে সম্পর্কিত?",o:["জ্ঞান, উপলব্ধি ও বাস্তবতার প্রকৃতি", "রাষ্ট্রের প্রশাসনিক কাঠামো", "অর্থনৈতিক উৎপাদনব্যবস্থা", "রাজনৈতিক অধিকার বণ্টন"],a:0},
+  {q:"মানুষের বিবর্তনের একটি গুরুত্বপূর্ণ বৈশিষ্ট্য কী?",o:["পরিবর্তনের সম্পূর্ণ অনুপস্থিতি", "কেবল শারীরিক শক্তির বৃদ্ধি", "ক্রমাগত বিকাশ ও পরিবর্তন", "সামাজিক সম্পর্কের সম্পূর্ণ বিলোপ"],a:2},
+  {q:"রবীন্দ্রনাথের আত্মা ও মানুষের সত্তা-সম্পর্কিত চিন্তার মূল বৈশিষ্ট্য কোনটি?",o:["মানুষের অস্তিত্ব কেবল দৈহিক", "মানুষের মধ্যে দৈহিক ও আধ্যাত্মিক উভয় দিক রয়েছে", "আত্মার সঙ্গে মানুষের কোনো সম্পর্ক নেই", "আত্মা সম্পূর্ণ যান্ত্রিক"],a:1},
+  {q:"রবীন্দ্রনাথের দর্শনে মানুষের দেহকে কীভাবে ব্যাখ্যা করা যায়?",o:["আত্মার প্রকাশের সম্পূর্ণ অপ্রাসঙ্গিক উপাদান", "মানুষের অস্তিত্বের একমাত্র ভিত্তি", "মানুষের বৃহত্তর অস্তিত্বের একটি গুরুত্বপূর্ণ মাধ্যম", "নিছক সামাজিক কল্পনা"],a:2},
+  {q:"কোন দার্শনিক মতবাদে মৃত্যুকেই জীবনের সম্পূর্ণ পরিসমাপ্তি বলে মনে করা হয়?",o:["ভাববাদ", "আধ্যাত্মিকতাবাদ", "জড়বাদ", "সর্বেশ্বরবাদ"],a:2},
+  {q:"রবীন্দ্রনাথ ঈশ্বরের সঙ্গে সম্পর্কিত কোন ধারণাটি ব্যবহার করেছেন?",o:["জীবনদেবতা", "রাষ্ট্রদেবতা", "প্রকৃতিদেবতা", "শক্তিদেবতা"],a:0},
+  {q:"রবীন্দ্রনাথের দর্শনে চূড়ান্ত সত্তার ঐক্য সম্পর্কে কোন ধারণাটি বেশি সামঞ্জস্যপূর্ণ?",o:["চূড়ান্ত বাস্তবতা সম্পূর্ণ বিচ্ছিন্ন বহু সত্তায় বিভক্ত", "অস্তিত্বের গভীরে ঐক্যের উপলব্ধি রয়েছে", "কোনো ঐক্য বা সম্পর্ক নেই", "কেবল জড় পদার্থই চূড়ান্ত সত্য"],a:1},
+  {q:"রবীন্দ্রনাথের মতে মানুষের উচ্চতর সত্তার একটি গুরুত্বপূর্ণ বৈশিষ্ট্য কী?",o:["সম্পূর্ণ ব্যক্তিত্বহীনতা", "ব্যক্তিত্বের সৃজনশীল প্রকাশ", "কেবল শারীরিক শক্তি", "অন্যের ওপর আধিপত্য"],a:1},
+  {q:"রবীন্দ্রনাথের শিল্পভাবনায় সুন্দরের সরাসরি প্রকাশের একটি গুরুত্বপূর্ণ মাধ্যম কোনটি?",o:["সামরিক কুচকাওয়াজ", "সংগীত", "প্রশাসনিক আইন", "অর্থনৈতিক হিসাব"],a:1},
+  {q:"বন্ধন থেকে স্বাধীনতার দিকে অগ্রসর হওয়াকে কোন ধরনের প্রগতি বলা যায়?",o:["কেবল অর্থনৈতিক প্রগতি", "আধ্যাত্মিক প্রগতি", "কেবল প্রযুক্তিগত প্রগতি", "প্রশাসনিক প্রগতি"],a:1},
+  {q:"‘Young India’ পত্রিকাটির সঙ্গে কোন ব্যক্তির নাম যুক্ত?",o:["মহাত্মা গান্ধী", "রবীন্দ্রনাথ ঠাকুর", "সুভাষচন্দ্র বসু", "বিপিনচন্দ্র পাল"],a:0},
+  {q:"গান্ধীজীর দর্শনে ‘সত্য’ শব্দটির সঙ্গে কোন ধারণাটি ঘনিষ্ঠভাবে যুক্ত?",o:["সৎ ও নৈতিক অস্তিত্ব", "ব্যক্তিগত স্বার্থ", "রাজনৈতিক আধিপত্য", "বস্তুগত ভোগ"],a:0},
+  {q:"রবীন্দ্রনাথের ‘জীবনদেবতা’ ধারণাটি কী নির্দেশ করে?",o:["কেবল বাহ্যিক প্রকৃতির শক্তি", "মানুষের জীবনে অন্তর্নিহিত সৃজনশীল ও আধ্যাত্মিক সত্তা", "রাজনৈতিক শাসকের ক্ষমতা", "কেবল ধর্মীয় আচার"],a:1},
+  {q:"‘Creative Unity’ গ্রন্থটির লেখক কে?",o:["মহাত্মা গান্ধী", "রবীন্দ্রনাথ ঠাকুর", "স্বামী বিবেকানন্দ", "সর্বপল্লী রাধাকৃষ্ণন"],a:1},
+  {q:"রবীন্দ্রনাথের দর্শনে বিশ্বের চূড়ান্ত ভিত্তি সম্পর্কে কোন ধারণাটি গুরুত্ব পায়?",o:["কেবল জড় পদার্থ", "ঈশ্বর বা পরম সত্তা", "নিছক রাজনৈতিক ক্ষমতা", "অর্থনৈতিক সম্পদ"],a:1},
+  {q:"রবীন্দ্রনাথের মতে ব্যক্তিসত্তার সঙ্গে কোন ধারণার গভীর সম্পর্ক রয়েছে?",o:["বিচ্ছিন্ন জড় অস্তিত্ব", "ব্যক্তি ও পরম সত্তার সম্পর্ক", "কেবল সামাজিক শ্রেণি", "রাষ্ট্রের প্রশাসনিক কাঠামো"],a:1},
+  {q:"রবীন্দ্রনাথের চিন্তায় মানুষের অসীম সম্ভাবনার একটি প্রধান প্রকাশ কী?",o:["সৃজনশীলতা", "নিছক ভোগ", "নিষ্ক্রিয়তা", "অন্ধ অনুকরণ"],a:0},
+  {q:"‘স্থিতপ্রজ্ঞের লক্ষণ’ সম্পর্কে জানতে কে প্রশ্ন করেছিলেন?",o:["যুধিষ্ঠির", "অর্জুন", "ভীষ্ম", "বিদুর"],a:1},
+  {q:"গান্ধীজীর নৈতিক আদর্শের সঙ্গে কোন গুণটি সবচেয়ে বেশি সামঞ্জস্যপূর্ণ?",o:["অসততা", "প্রতিহিংসা", "সততা", "আত্মকেন্দ্রিকতা"],a:2},
+  {q:"গান্ধীজীর মতে সত্য অর্জনের প্রধান উপায় কোনটি?",o:["হিংসা", "অহিংসা", "প্রতিশোধ", "ক্ষমতার প্রয়োগ"],a:1},
+  {q:"১৯৪২ সালের ৮ আগস্ট গান্ধীজী কোন আন্দোলনের ডাক দেন?",o:["অসহযোগ আন্দোলন", "আইন অমান্য আন্দোলন", "ভারত ছাড়ো আন্দোলন", "খিলাফৎ আন্দোলন"],a:2}
+ ]},
+ sec:{name:'SEC · Education',sub:'Education',icon:'📖',color:'linear-gradient(145deg,#9b6bff,#e045f0)',cat:'education',qs:[
+  {q:'Who is known as the father of Behaviourism?',o:['J. B. Watson','Jean Piaget','Freud','Vygotsky'],a:0},
+  {q:'The theory of Multiple Intelligences was given by:',o:['Howard Gardner','Maslow','Skinner','Bruner'],a:0},
+  {q:'The "Zone of Proximal Development" is associated with:',o:['Piaget','Vygotsky','Pavlov','Erikson'],a:1},
+  {q:'Classical conditioning was demonstrated by:',o:['Skinner','Thorndike','Pavlov','Bandura'],a:2},
+  {q:'The "Kindergarten" system was started by:',o:['Montessori','Froebel','Dewey','Rousseau'],a:1},
+  {q:'The Right to Education Act (2009) covers children aged:',o:['3 to 10','6 to 14','5 to 12','6 to 18'],a:1},
+  {q:'Teachers\' Day in India is observed on:',o:['14 November','5 September','2 October','11 November'],a:1},
+  {q:'The "Hierarchy of Needs" was proposed by:',o:['Maslow','Piaget','Pavlov','Kohlberg'],a:0}
+ ]}
+};
+addCustomQuestions(null, QUIZZES);
+/* ================================================================ */
+
+const $=id=>document.getElementById(id);
+const pid=Math.random().toString(36).slice(2,8);   // har tab-er alada id
+const MINP=2,MAXP=8,MINQ=5;
+const GLOW={mdc:'#0a9bd8',vac:'#ff9a00',sec:'#b455f0'};
+let sb,user,me,ch,role,code,myMeta,sub='mdc',bank=null,cnt={},okPos=0,maxP=2,
+    qs=[],i=0,score=0,ms=0,qStart=0,tick,locked=false,started=false,joined=false,
+    myDone=false,saved=false,joinT,P={},plNodes={};
+
+function mk(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id))}
+function note(t){$('msg').textContent=t||''}
+function send(ev,p){try{ch&&ch.send({type:'broadcast',event:ev,payload:p||{}})}catch(e){}}
+function qname(k){return QUIZZES[k]?QUIZZES[k].name:'MCQ Challenge'}
+function buzz(){try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}}
+function flash(el,c){el.classList.remove('bump','nope');void el.offsetWidth;el.classList.add(c)}
+try{const sv=localStorage.getItem('mcqSub');if(sv&&QUIZZES[sv])sub=sv}catch(e){}
+
+/* ---------- start: login check ---------- */
+(async function(){
+  if(!/^(sb_publishable_|eyJ)/.test(SUPABASE_KEY)||!window.supabase){note('Supabase key is missing in this file. Add it at the top of the script.');return}
+  sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+  const r=await sb.auth.getSession();
+  user=r.data.session&&r.data.session.user;
+  if(!user){location.href=LOGIN_PAGE;return}
+  me=(user.user_metadata&&user.user_metadata.full_name)||(user.email||'Player').split('@')[0];
+  $('mk').disabled=false;$('jn').disabled=false;
+  const q=new URLSearchParams(location.search).get('code');
+  if(q)$('codeIn').value=q.toUpperCase().slice(0,5);
+})();
+
+/* ---------- quiz picker (+/-) ---------- */
+const els={};
+function lim(k){const L=QUIZZES[k].qs.length;return{lo:Math.min(MINQ,L),hi:L}}
+Object.keys(QUIZZES).forEach(function(k){
+  const l=lim(k);let v=Math.min(10,l.hi);
+  try{const sv=JSON.parse(localStorage.getItem('mcqCnt')||'{}');if(sv[k])v=sv[k]}catch(e){}
+  cnt[k]=Math.max(l.lo,Math.min(l.hi,parseInt(v,10)||l.hi));
+});
+function saveCnt(){try{localStorage.setItem('mcqCnt',JSON.stringify(cnt))}catch(e){}}
+function choose(k){
+  if(sub!==k){sub=k;try{localStorage.setItem('mcqSub',k)}catch(e){}buzz()}
+  sync();
+}
+function step(k,d){
+  choose(k);
+  const l=lim(k),nv=Math.max(l.lo,Math.min(l.hi,cnt[k]+d));
+  if(nv===cnt[k]){flash(els[k].num,'nope');return false}
+  cnt[k]=nv;saveCnt();buzz();sync();flash(els[k].num,'bump');return true;
+}
+function hold(btn,fn){            // tap ba dhore rakho
+  let t,iv;
+  const stop=function(){clearTimeout(t);clearInterval(iv)};
+  btn.addEventListener('pointerdown',function(e){
+    e.stopPropagation();e.preventDefault();stop();
+    if(!fn())return;
+    t=setTimeout(function(){iv=setInterval(function(){if(!fn())stop()},110)},420);
+  });
+  ['pointerup','pointerleave','pointercancel'].forEach(function(ev){btn.addEventListener(ev,stop)});
+  btn.addEventListener('click',function(e){e.stopPropagation()});
+}
+function sync(){
+  Object.keys(QUIZZES).forEach(function(k){
+    const e=els[k],l=lim(k);
+    e.card.classList.toggle('on',k===sub);
+    e.card.setAttribute('aria-checked',k===sub);
+    e.num.textContent=cnt[k];
+    e.fill.style.width=(l.hi===l.lo?100:(cnt[k]-l.lo)/(l.hi-l.lo)*100)+'%';
+    e.minus.disabled=cnt[k]<=l.lo;e.plus.disabled=cnt[k]>=l.hi;
+  });
+  $('mk').textContent='⚡ Create challenge · '+cnt[sub]+' questions';
+}
+(function buildPicks(){
+  const box=$('picks');box.textContent='';
+  Object.keys(QUIZZES).forEach(function(k){
+    const z=QUIZZES[k],l=lim(k);
+    const card=mk('div','pk');card.setAttribute('role','radio');card.tabIndex=0;card.style.setProperty('--g',GLOW[k]||'#a855f7');
+    const ic=mk('div','ic',z.icon);ic.style.background=z.color;ic.appendChild(mk('span','badge','✓'));
+    const tx=mk('div','tx');tx.appendChild(mk('b','',z.name.split(' · ')[0]));tx.appendChild(mk('small','',z.sub+' · '+l.hi+' available'));
+    const stp=mk('div','stp'),r=mk('div','r');
+    const minus=mk('button','','−'),plus=mk('button','','+'),num=mk('span','num','10');
+    minus.setAttribute('aria-label','Fewer questions');plus.setAttribute('aria-label','More questions');
+    r.appendChild(minus);r.appendChild(num);r.appendChild(plus);
+    stp.appendChild(r);stp.appendChild(mk('small','','QUESTIONS'));
+    const meter=mk('div','meter'),fill=mk('i');meter.appendChild(fill);
+    card.appendChild(mk('div','shine'));card.appendChild(ic);card.appendChild(tx);card.appendChild(stp);card.appendChild(meter);
+    card.onclick=function(){choose(k)};
+    card.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();choose(k)}};
+    hold(minus,function(){return step(k,-1)});hold(plus,function(){return step(k,1)});
+    els[k]={card:card,num:num,fill:fill,minus:minus,plus:plus};
+    box.appendChild(card);
+  });
+  sync();
+})();
+
+/* ---------- max players (+/-) ---------- */
+try{const sv=parseInt(localStorage.getItem('mcqMax'),10);if(sv>=MINP&&sv<=MAXP)maxP=sv}catch(e){}
+function syncMax(){
+  $('mxn').textContent=maxP;$('mxl').textContent=maxP===2?'1v1 duel':'Up to '+maxP+' players';
+  $('mxm').disabled=maxP<=MINP;$('mxp').disabled=maxP>=MAXP;
+}
+function stepMax(d){
+  const nv=Math.max(MINP,Math.min(MAXP,maxP+d));
+  if(nv===maxP){flash($('mxn'),'nope');return false}
+  maxP=nv;try{localStorage.setItem('mcqMax',nv)}catch(e){}buzz();syncMax();flash($('mxn'),'bump');return true;
+}
+hold($('mxm'),function(){return stepMax(-1)});hold($('mxp'),function(){return stepMax(1)});syncMax();
+
+/* ---------- lobby actions ---------- */
+function newCode(){
+  const c='ABCDEFGHJKMNPQRSTUVWXYZ23456789',a=new Uint8Array(5);crypto.getRandomValues(a);
+  return Array.from(a,x=>c[x%c.length]).join('');
+}
+$('mk').onclick=function(){
+  note('');code=newCode();$('bigCode').textContent=code;open(code,'host');
+};
+$('jn').onclick=function(){
+  const c=$('codeIn').value.trim().toUpperCase();
+  if(c.length!==5){note('Enter the 5-letter code.');return}
+  note('');code=c;$('bigCode').textContent=c;open(c,'guest');
+  joinT=setTimeout(function(){if(!joined)bail('No challenge found for this code.')},7000);
+};
+$('share').onclick=async function(){
+  const url=location.href.split('?')[0]+'?code='+code,text='Join my '+qname(sub)+' challenge! Code: '+code+'\n'+url;
+  try{if(navigator.share){await navigator.share({text:text});return}}catch(e){}
+  try{await navigator.clipboard.writeText(text);this.textContent='Copied ✓'}catch(e){prompt('Copy this:',text)}
+};
+$('start').onclick=function(){
+  if(started||!ch||role!=='host')return;
+  const L=roster();if(L.length<2)return;
+  const idx=pick(sub),ros=L.slice(0,maxP).map(x=>({pid:x.pid,name:x.name}));
+  try{ch.track(Object.assign({},myMeta,{started:true}))}catch(e){}   // notun kew join korte parbe na
+  send('start',{idx:idx,sub:sub,ros:ros});begin(idx,sub,ros);
+};
+$('cancel').onclick=function(){leave();reset();show('lobby')};
+$('home').onclick=function(){leave();location.href='index.html'};
+$('again').onclick=function(){leave();reset();show('lobby')};
+
+/* ---------- realtime room ---------- */
+function open(c,r){
+  reset();role=r;const host=r==='host';
+  $('wtitle').textContent=host?'Waiting for players…':'Connecting…';
+  $('wsub').textContent=host?qname(sub)+' · '+cnt[sub]+' questions':'';
+  $('hint').textContent=host?'Share the code. Start when everyone has joined.':'';
+  $('share').style.display=host?'':'none';$('share').textContent='Share challenge';
+  $('start').style.display=host?'':'none';$('start').disabled=true;$('start').textContent='Waiting for a friend…';
+  $('pcount').textContent='';$('plist').textContent='';plNodes={};
+  show('wait');
+  myMeta={pid:pid,name:me,role:r,sub:sub,n:cnt[sub],max:maxP,t:Date.now()};
+  ch=sb.channel('duel:'+c,{config:{broadcast:{self:false},presence:{key:pid}}});
+  ch.on('presence',{event:'sync'},onSync)
+    .on('presence',{event:'leave'},onLeave)
+    .on('broadcast',{event:'start'},e=>begin(e.payload.idx,e.payload.sub,e.payload.ros))
+    .on('broadcast',{event:'prog'},e=>{const d=e.payload,p=P[d.pid];if(p&&d.pid!==pid){p.s=d.s;p.n=d.n;p.t=d.t;paint()}})
+    .on('broadcast',{event:'done'},e=>{const d=e.payload,p=P[d.pid];if(p&&d.pid!==pid){p.s=d.s;p.n=d.n;p.t=d.t;p.done=true;paint();finish()}})
+    .subscribe(st=>{if(st==='SUBSCRIBED')ch.track(myMeta)});
+}
+function leave(){
+  clearTimeout(joinT);clearTimeout(tick);
+  if(ch){try{sb.removeChannel(ch)}catch(e){}ch=null}
+}
+function reset(){
+  qs=[];i=0;score=0;ms=0;locked=false;started=false;joined=false;myDone=false;saved=false;P={};
+}
+function bail(msg){leave();reset();show('lobby');note(msg)}
+function roster(){
+  const seen={},out=[];
+  Object.values(ch.presenceState()).flat().forEach(function(x){if(x&&x.pid&&!seen[x.pid]){seen[x.pid]=1;out.push(x)}});
+  out.sort(function(a,b){return (a.t-b.t)||(a.pid<b.pid?-1:1)});
+  return out;
+}
+function drawPlayers(L,max){
+  const box=$('plist'),ids={};
+  L.forEach(function(x){
+    ids[x.pid]=1;
+    if(plNodes[x.pid])return;
+    const d=mk('div','pl2');
+    d.appendChild(mk('span','av',(x.name||'?').trim().charAt(0).toUpperCase()));
+    d.appendChild(mk('b','',x.name||'Player'));
+    if(x.role==='host')d.appendChild(mk('em','','HOST'));
+    if(x.pid===pid)d.appendChild(mk('em','you','YOU'));
+    plNodes[x.pid]=d;box.appendChild(d);
+  });
+  Object.keys(plNodes).forEach(function(k){if(!ids[k]){plNodes[k].remove();delete plNodes[k]}});
+  $('pcount').textContent=L.length+' / '+max+' players';
+}
+function applyDone(){
+  /* presence-e thaka final result theke done player-der score nao (broadcast miss hole-o kaj korbe) */
+  if(!ch)return;
+  Object.values(ch.presenceState()).flat().forEach(function(x){
+    const p=x&&x.pid&&P[x.pid];
+    if(p&&x.pid!==pid&&x.fin&&!(p.done&&!p.left)){p.s=x.fs;p.n=x.fn;p.t=x.ft;p.done=true;p.left=false}
+  });
+  paint();finish();
+}
+function onSync(){
+  if(!ch)return;
+  if(started){applyDone();return}
+  const L=roster(),host=L.find(x=>x.role==='host');
+  if(role==='guest'){
+    if(!host){if(joined)bail('The host left the challenge.');return}
+    if(host.started){bail('This duel has already started.');return}
+    const rk=L.findIndex(x=>x.pid===pid);
+    if(rk<0)return;
+    if(rk>=host.max){bail('This challenge is full ('+host.max+' players).');return}
+    joined=true;clearTimeout(joinT);
+    $('wtitle').textContent='Joined! Waiting for the host…';
+    $('wsub').textContent=qname(host.sub)+(host.n?' · '+host.n+' questions':'');
+    $('hint').textContent='The duel starts when the host presses Start.';
+    drawPlayers(L,host.max);
+  }else{
+    drawPlayers(L,maxP);
+    $('start').disabled=L.length<2;
+    $('start').textContent=L.length<2?'Waiting for a friend…':'▶ Start duel · '+Math.min(L.length,maxP)+' players';
+  }
+}
+function onLeave(e){
+  if(!started)return;
+  (e.leftPresences||[]).forEach(function(x){
+    const p=P[x.pid];
+    if(p&&x.pid!==pid&&x.fin){p.s=x.fs;p.n=x.fn;p.t=x.ft;p.done=true;p.left=false}   // game shesh kore gechhe, left noy
+    else if(p&&x.pid!==pid&&!p.done){p.left=true;p.done=true}
+  });
+  paint();finish();
+}
+function pick(k){
+  const a=QUIZZES[k].qs.map((_,j)=>j);
+  for(let x=a.length-1;x>0;x--){const j=Math.floor(Math.random()*(x+1));[a[x],a[j]]=[a[j],a[x]]}
+  return a.slice(0,Math.min(cnt[k]||10,a.length));
+}
+
+/* ---------- duel ---------- */
+function begin(idx,k,ros){
+  if(started)return;
+  if(!ros||!ros.some(r=>r.pid===pid)){bail('This duel has already started.');return}
+  started=true;
+  if(!QUIZZES[k])k='mdc';
+  bank=k;
+  qs=idx.map(j=>QUIZZES[k].qs[j]).filter(Boolean);
+  P={};ros.forEach(r=>{P[r.pid]={name:r.name||'Player',s:0,n:0,t:0,done:false,left:false}});
+  const cv=$('cdVs');cv.textContent='';
+  const l1=mk('div','',qname(k));l1.style.cssText='font-weight:800;color:var(--ink);margin-bottom:6px';
+  const others=ros.filter(r=>r.pid!==pid);
+  cv.appendChild(l1);
+  cv.appendChild(mk('div','',others.length===1?me+'  vs  '+others[0].name:ros.length+' players · '+qs.length+' questions'));
+  show('cd');
+  let n=3;$('cdN').textContent=n;
+  const t=setInterval(function(){
+    n--;
+    if(n>0){const el=$('cdN');el.textContent=n;el.style.animation='none';void el.offsetWidth;el.style.animation=''}
+    else{clearInterval(t);show('duel');paint();ask()}
+  },1000);
+}
+function paint(){
+  if(!P[pid])return;
+  P[pid].s=score;P[pid].n=i;P[pid].t=Math.round(ms);
+  const box=$('rank'),sl=box.scrollLeft;box.textContent='';
+  const arr=Object.keys(P).map(k=>Object.assign({pid:k},P[k]));
+  arr.sort((a,b)=>(a.left-b.left)||(b.s-a.s)||(a.t-b.t)||(a.pid<b.pid?-1:1));
+  arr.forEach(function(x,r){
+    const c=mk('div','chip'+(x.pid===pid?' me':'')+(x.left?' left':''));
+    c.appendChild(mk('i','','#'+(r+1)));
+    c.appendChild(mk('b','',x.pid===pid?'You':x.name));
+    if(x.left)c.appendChild(mk('span','','left'));
+    else{c.appendChild(mk('span','',x.s));c.appendChild(mk('small','',x.n+'/'+qs.length))}
+    box.appendChild(c);
+  });
+  box.scrollLeft=sl;
+}
+function ask(){
+  if(i>=qs.length){end();return}
+  const q=qs[i],box=$('opts'),bar=$('bar');
+  $('qn').textContent='Question '+(i+1)+' of '+qs.length;
+  $('qt').textContent=q.q;
+  box.textContent='';box.classList.remove('lock');
+  const ord=q.o.map(function(_,j){return j});
+  if(!q.fix)for(let a=ord.length-1;a>0;a--){const j=Math.floor(Math.random()*(a+1));[ord[a],ord[j]]=[ord[j],ord[a]]}
+  okPos=ord.indexOf(q.a);
+  ord.forEach(function(j,k){
+    const b=document.createElement('button');b.className='opt';b.textContent=q.o[j];
+    b.style.animationDelay=(k*70)+'ms';
+    b.onclick=function(){answer(k)};box.appendChild(b);
+  });
+  locked=false;qStart=performance.now();
+  bar.style.transition='none';bar.style.width='100%';
+  requestAnimationFrame(function(){requestAnimationFrame(function(){
+    bar.style.transition='width '+TQ+'s linear';bar.style.width='0%';
+  })});
+  clearTimeout(tick);tick=setTimeout(function(){answer(-1)},TQ*1000);
+}
+function answer(k){
+  if(locked)return;locked=true;clearTimeout(tick);
+  const box=$('opts'),bar=$('bar'),bs=box.children;
+  ms+=Math.min(TQ*1000,performance.now()-qStart);
+  const w=getComputedStyle(bar).width;bar.style.transition='none';bar.style.width=w;
+  box.classList.add('lock');
+  if(k===okPos)score++;
+  if(bs[okPos])bs[okPos].classList.add('ok');
+  if(k>=0&&k!==okPos)bs[k].classList.add('bad');
+  i++;send('prog',{pid:pid,s:score,n:i,t:Math.round(ms)});paint();
+  setTimeout(ask,900);
+}
+function end(){
+  myDone=true;P[pid].done=true;paint();
+  send('done',{pid:pid,s:score,n:qs.length,t:Math.round(ms)});
+  try{ch&&ch.track(Object.assign({},myMeta,{started:true,fin:true,fs:score,fn:qs.length,ft:Math.round(ms)}))}catch(e){}
+  show('result');
+  $('again').style.display='none';
+  $('rEmoji').textContent='⏳';$('rTitle').textContent='Finished!';$('rSub').textContent='';$('rTbl').textContent='';
+  finish();
+}
+
+/* ---------- result ---------- */
+function ranked(){
+  const all=Object.keys(P).map(k=>Object.assign({pid:k},P[k]));
+  const cmp=(a,b)=>(b.s-a.s)||(a.t-b.t)||(a.pid<b.pid?-1:1);
+  const act=all.filter(x=>!x.left).sort(cmp),gone=all.filter(x=>x.left).sort(cmp);
+  return {act:act,gone:gone};
+}
+function row(pre,x,you,txt){
+  const d=mk('div','row'+(you?' w':''));
+  d.appendChild(mk('span','',pre+' '+x.name+(you?' (you)':'')));
+  const r=mk('span','',txt||(x.s+'/'+qs.length));
+  if(!txt)r.appendChild(mk('em','',(x.t/1000).toFixed(1)+'s'));
+  d.appendChild(r);return d;
+}
+function board(final){
+  const R=ranked(),t=$('rTbl');t.textContent='';
+  const fin=R.act.filter(x=>x.done),pl=R.act.filter(x=>!x.done),medal=['🥇','🥈','🥉'];
+  fin.forEach(function(x,k){t.appendChild(row(final&&medal[k]?medal[k]:'#'+(k+1),x,x.pid===pid))});
+  pl.forEach(function(x){t.appendChild(row('⏳',x,false,'playing '+x.n+'/'+qs.length))});
+  R.gone.forEach(function(x){t.appendChild(row('🚪',x,false,'left'))});
+}
+function finish(){
+  if(!myDone)return;
+  const w=Object.keys(P).filter(k=>k!==pid&&!P[k].done);
+  if(w.length){$('rSub').textContent='Waiting for '+w.length+' more player'+(w.length>1?'s':'')+'…';board(false);return}
+  const R=ranked(),N=R.act.length,total=Object.keys(P).length,mine=P[pid];
+  let rank=1,tied=false,sameScore=false;
+  R.act.forEach(function(x){
+    if(x.pid===pid)return;
+    if(x.s===mine.s)sameScore=true;
+    if(x.s>mine.s||(x.s===mine.s&&x.t<mine.t))rank++;
+    else if(x.s===mine.s&&x.t===mine.t)tied=true;
+  });
+  let em,title;
+  if(rank===1&&tied){em='🤝';title='It\'s a draw'}
+  else if(rank===1){em='🏆';title='You won!'}
+  else if(total===2){em='😤';title='You lost'}
+  else{em=['','🏆','🥈','🥉'][rank]||'🎯';title='You finished #'+rank+' of '+N}
+  $('rEmoji').textContent=em;$('rTitle').textContent=title;
+  $('rSub').textContent=qname(bank)+(N===1&&total>1?' · Everyone else left.':(sameScore&&!tied?' · Same score, decided by speed.':''));
+  board(true);
+  $('again').style.display='';
+  if(!saved){
+    saved=true;
+    try{
+      const others=Object.keys(P).filter(k=>k!==pid).map(k=>P[k].name);
+      const vs=others.length===1?others[0]:others.length+' players';
+      const h=JSON.parse(localStorage.getItem('quizHistory')||'[]');
+      h.unshift({subject:'MCQ Challenge · '+QUIZZES[bank].sub+' vs '+vs,category:QUIZZES[bank].cat,score:Math.round(mine.s/qs.length*100),totalQuestions:qs.length,date:new Date().toLocaleString(),id:Date.now()});
+      localStorage.setItem('quizHistory',JSON.stringify(h));
+    }catch(e){}
+  }
+}
+</script>
+</body>
+</html>

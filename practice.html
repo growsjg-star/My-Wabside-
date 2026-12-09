@@ -1,0 +1,13 @@
+<!doctype html><html lang="bn"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;800&display=swap" rel="stylesheet"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.1/dist/umd/supabase.js"></script><title>Practice</title><body><main><a href="index.html">← Dashboard</a><h1 id="h"></h1><h3 class="mute" style="margin:18px 0 6px">Question papers</h3><div id="qp" style="display:grid;grid-template-columns:1fr 1fr;gap:12px"></div><h3 class="mute" style="margin:22px 0 6px">Practice questions</h3><p id="score" class="mute"></p><div id="list">Loading…</div></main><script src="qa.js"></script>
+<script>
+const k=new URLSearchParams(location.search).get('sub')==='physical'?'physical':'sec';$('h').textContent=SUB[k];
+[['2024','#38bdf8','#6366f1'],['2025','#f472b6','#fb923c']].forEach(([y,a,b])=>{const t=el('a',0,y+' Question paper');t.href='paper.html?sub='+k+'&year='+y;t.style.cssText='display:flex;align-items:center;justify-content:center;text-align:center;min-height:96px;padding:14px;border-radius:22px;color:#fff;font:800 17px "Plus Jakarta Sans",sans-serif;background:linear-gradient(135deg,'+a+','+b+');box-shadow:0 14px 28px -14px '+b;$('qp').append(t)});
+sb.from('custom_questions').select('*').eq('subject',k).eq('status','approved').order('unit').order('id').then(r=>{
+ const rows=r.error?[]:r.data.filter(x=>x.year==null);
+ if(r.error||!rows.length)return $('list').textContent=r.error?r.error.message:'Ekhono kono question add hoyni.';
+ let done=0,right=0;
+ $('list').replaceChildren(...rows.map(x=>{const c=el('div','card');c.append(el('h3',0,x.question));
+  const bs=x.options.map((o,i)=>{const b=el('button',0,o);b.style.cssText='display:block;width:100%;margin:6px 0;background:#232a55';b.onclick=()=>{bs.forEach(z=>z.disabled=true);b.style.background='#c7364f';bs[x.answer].style.cssText+=';background:#0b9f65;opacity:1';done++;right+=i===x.answer;$('score').textContent='Score: '+right+' / '+done};return b});
+  c.append(...bs);return c}));
+});
+</script></body></html>

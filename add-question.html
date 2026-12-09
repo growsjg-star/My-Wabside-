@@ -1,0 +1,25 @@
+<!doctype html><html lang="bn"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;800&display=swap" rel="stylesheet"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.1/dist/umd/supabase.js"></script><title>Add Question</title><body><main><a href="index.html">← Dashboard</a><h1>Add question</h1>
+<div class="card"><label>Subject<select id="sub"></select></label>
+<label>Question paper (year)<select id="year"><option value="">Regular practice (kono year na)</option><option value="2024">2024 Question paper</option><option value="2025">2025 Question paper</option></select></label>
+<div class="row"><label>Unit<input id="unit" type="number" min="1" value="1"></label><label>Topic<input id="topic" type="number" min="1" value="1"></label></div>
+<textarea id="q" rows="3" placeholder="Question likhun"></textarea>
+<p class="mute">4 ti option likhun, sothik uttorer gol button-e tick din</p><div id="opts"></div>
+<button id="send">Submit question</button><p id="msg" role="status"></p></div></main><script src="qa.js"></script>
+<script>
+for(const k in SUB)$('sub').add(new Option(SUB[k],k));
+['A','B','C','D'].forEach((n,i)=>{const r=el('div','row'),c=el('input'),t=el('input');c.type='radio';c.name='ans';c.value=i;c.ariaLabel=n+' sothik';t.className='opt';t.placeholder='Option '+n;r.append(c,t);$('opts').append(r)});
+session();
+$('send').onclick=async()=>{
+ const o=[...document.querySelectorAll('.opt')].map(x=>x.value.trim()),a=document.querySelector('[name=ans]:checked'),q=$('q').value.trim(),say=t=>$('msg').textContent=t;
+ if(q.length<3||o.some(x=>!x))return say('Question ar 4 ti option-i likhun.');
+ if(new Set(o).size<4)return say('Duti option eki hoye geche.');
+ if(!a)return say('Sothik uttor konti seta tick din.');
+ $('send').disabled=true;
+ const row={subject:$('sub').value,unit:+$('unit').value||1,topic:+$('topic').value||1,question:q,options:o,answer:+a.value};if($('year').value)row.year=+$('year').value;
+ const r=await sb.from('custom_questions').insert(row).select('status').single();
+ $('send').disabled=false;
+ if(r.error)return say(/year/i.test(r.error.message)?'Database-e year column nei. Supabase-e supabase-question-year.sql ekbar Run korun.':'Save holo na: '+r.error.message);
+ say(r.data.status==='approved'?'✅ Question add hoye geche.':'⏳ Admin-er kache pathano hoyeche. Approve hole add hobe.');
+ $('q').value='';document.querySelectorAll('.opt').forEach(x=>x.value='');a.checked=false;
+};
+</script></body></html>
